@@ -1,0 +1,31 @@
+cmake_minimum_required(VERSION 4.2)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+add_library(bwd STATIC)
+
+file (GLOB_RECURSE BWD_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
+
+target_include_directories(bwd 
+    PUBLIC 
+        ${PROJECT_SOURCE_DIR}/include
+)
+
+file (GLOB_RECURSE PRIVATE_HEADERS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.h")
+file (GLOB_RECURSE PUBLIC_HEADERS CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/include/*.h")
+target_sources(bwd 
+    PRIVATE ${BWD_SOURCES}
+    PRIVATE FILE_SET private_headers TYPE HEADERS FILES ${PRIVATE_HEADERS}
+    PUBLIC FILE_SET public_headers TYPE HEADERS BASE_DIRS ${PROJECT_SOURCE_DIR}/include FILES ${PUBLIC_HEADERS}
+)
+
+source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR}
+    PREFIX "Headers/Private"
+    FILES ${PRIVATE_HEADERS}
+)
+
+source_group(TREE "${PROJECT_SOURCE_DIR}/include"
+    PREFIX "Headers/Public"
+    FILES ${PUBLIC_HEADERS}
+)
